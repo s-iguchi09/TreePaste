@@ -24,7 +24,7 @@
         <!--  パンくず・Flatten 用のトグルボタン（アクセントカラー + 角丸。押されている間は塗りつぶし）  -->
         <Style x:Key="SegmentToggleStyle" TargetType="ToggleButton">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.AccentColorBrushKey}}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Padding" Value="8,4" />
@@ -47,11 +47,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource {x:Static SystemColors.AccentColorLight2BrushKey}}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource {x:Static SystemColors.AccentColorBrushKey}}" />
-                                <Setter Property="Foreground" Value="White" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -62,7 +62,7 @@
         <!--  見出しラベルと補足文（グレーの小さめの文字）  -->
         <Style x:Key="CaptionTextStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
         </Style>
 
         <!--  Flatten は区別しやすいよう枠線を付ける  -->
@@ -70,7 +70,7 @@
             x:Key="FlattenToggleStyle"
             BasedOn="{StaticResource SegmentToggleStyle}"
             TargetType="ToggleButton">
-            <Setter Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.AccentColorBrushKey}}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
         </Style>
     </Window.Resources>
     <Window.DataContext>
@@ -95,10 +95,11 @@
                 <Border
                     Margin="0,4,0,0"
                     Padding="10,6"
-                    BorderBrush="{DynamicResource {x:Static SystemColors.AccentColorBrushKey}}"
+                    BorderBrush="{DynamicResource AccentFillColorDefaultBrush}"
                     BorderThickness="0,0,0,2"
                     CornerRadius="4,4,0,0">
                     <Border.Background>
+                        <!--  OS のアクセントカラーをごく薄く敷くだけの色なので、テーマで変わらない AccentColorKey のままでよい  -->
                         <SolidColorBrush Opacity="0.06" Color="{DynamicResource {x:Static SystemColors.AccentColorKey}}" />
                     </Border.Background>
                     <TextBlock
@@ -131,7 +132,7 @@
                                     <TextBlock
                                         Margin="2,0"
                                         VerticalAlignment="Center"
-                                        Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"
+                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                         Text="›"
                                         Visibility="{Binding HasSeparator, Converter={StaticResource BoolToVisibilityConverter}}" />
                                     <ToggleButton
@@ -170,7 +171,7 @@
             <Border
                 Grid.Row="3"
                 Margin="0,0,0,12"
-                BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}"
+                BorderBrush="{DynamicResource SurfaceStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 CornerRadius="6">
                 <ScrollViewer
