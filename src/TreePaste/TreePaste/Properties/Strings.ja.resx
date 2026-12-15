@@ -66,6 +66,9 @@
   <data name="CopyFailed" xml:space="preserve">
     <value>コピー中にエラーが発生しました：&#10;{0}</value>
   </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>予期しないエラーが発生しました：&#10;{0}</value>
+  </data>
   <data name="SameFileError" xml:space="preserve">
     <value>コピー元とコピー先が同じファイルです：&#10;{0}</value>
   </data>

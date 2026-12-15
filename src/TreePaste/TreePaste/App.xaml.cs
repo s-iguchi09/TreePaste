@@ -1,9 +1,12 @@
+using System.Diagnostics;
 using System.Threading;
 using System.Windows;
 using System.Windows.Interop;
+using TreePaste.Properties;
 using TreePaste.Services;
 using TreePaste.Views;
 using Application = System.Windows.Application;
+using MessageBox = System.Windows.MessageBox;
 
 namespace TreePaste
 {
@@ -24,6 +27,8 @@ namespace TreePaste
         {
             base.OnStartup(e);
 
+            RegisterUnhandledExceptionHandlers();
+
             _mutex = new Mutex(true, "TreePaste_SingleInstance", out bool createdNew);
             if (!createdNew)
             {
@@ -43,6 +48,43 @@ namespace TreePaste
             // バックグラウンドで事前初期化し、初回ホットキー時の遅延を削減する
             Task.Run(ExplorerHelper.PreWarm);
         }
+
+        /// <summary>
+        /// 未処理の例外を受け止める 3 つの経路を登録する。
+        /// Registers handlers for the three routes of unhandled exceptions.
+        /// </summary>
+        private void RegisterUnhandledExceptionHandlers()
+        {
+            // メインの Dispatcher が受け止めた例外。知らせたうえで Handled を立て、常駐を続ける。
+            // Exceptions caught by the main Dispatcher. Notify the user, then mark them handled to keep running.
+            DispatcherUnhandledException += (_, args) =>
+            {
+                Log("UI", args.Exception);
+                args.Handled = true;
+                MessageBox.Show(string.Format(Strings.UnexpectedError, args.Exception.Message),
+                    Strings.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+            };
+
+            // Dispatcher を経由しない例外。ここに来た時点でプロセスの終了は止められないので、記録だけにする。
+            // Exceptions that bypass the Dispatcher. The process cannot be kept alive here, so only record them.
+            AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+                Log(args.IsTerminating ? "Fatal" : "NonFatal", args.ExceptionObject as Exception);
+
+            // 待たれずに失敗した Task の例外。GC の後で呼ばれるため、記録して観測済みにする。
+            // Exceptions from faulted Tasks nobody awaited. Raised after GC; record them and mark them observed.
+            TaskScheduler.UnobservedTaskException += (_, args) =>
+            {
+                Log("Unobserved", args.Exception);
+                args.SetObserved();
+            };
+        }
+
+        /// <summary>
+        /// 未処理の例外を記録する。
+        /// Records an unhandled exception.
+        /// </summary>
+        private static void Log(string kind, Exception? exception)
+            => Trace.WriteLine($"[{kind}] {exception}");
 
         /// <summary>
         /// アプリケーション終了時に Mutex を解放する。
