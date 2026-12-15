@@ -77,6 +77,9 @@ public static class Strings
     /// <summary>Error while copying: {0}</summary>
     public static string CopyFailed => ResourceManager.GetString("CopyFailed", Culture)!;
 
+    /// <summary>An unexpected error occurred: {0}</summary>
+    public static string UnexpectedError => ResourceManager.GetString("UnexpectedError", Culture)!;
+
     /// <summary>Source and destination are the same file: {0}</summary>
     public static string SameFileError => ResourceManager.GetString("SameFileError", Culture)!;
 

@@ -457,6 +457,42 @@ public class MainViewModel : INotifyPropertyChanged
             return;
 
         string destination = _destinationPath;
+
+        // 計画を作る処理も貼り付け先のフォルダーを読むので、try の中で行う（async void から例外を漏らさない）
+        // Planning also reads the destination folder, so do it inside try (never let an exception escape async void)
+        try
+        {
+            IsProcessing = true;
+            Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
+
+            Action copy = PlanCopy(destination);
+            await Task.Run(copy);
+
+            MessageBox.Show(Strings.CopySucceeded,
+                Strings.SuccessTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+
+            OnHide();
+            CloseRequested?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(string.Format(Strings.CopyFailed, ex.Message),
+                Strings.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            IsProcessing = false;
+            Mouse.OverrideCursor = null;
+        }
+    }
+
+    /// <summary>
+    /// 現在の選択とチェック状態から、貼り付けで行うコピーの処理を作る。
+    /// Builds the copy operation for the paste from the current selection and check states.
+    /// </summary>
+    /// <param name="destination">貼り付け先のフォルダー。 / Destination folder.</param>
+    private Action PlanCopy(string destination)
+    {
         Action copy;
         if (IsFlatten)
         {
@@ -487,29 +523,7 @@ public class MainViewModel : INotifyPropertyChanged
             };
         }
 
-        try
-        {
-            IsProcessing = true;
-            Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
-
-            await Task.Run(copy);
-
-            MessageBox.Show(Strings.CopySucceeded,
-                Strings.SuccessTitle, MessageBoxButton.OK, MessageBoxImage.Information);
-
-            OnHide();
-            CloseRequested?.Invoke(this, EventArgs.Empty);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(string.Format(Strings.CopyFailed, ex.Message),
-                Strings.ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-        finally
-        {
-            IsProcessing = false;
-            Mouse.OverrideCursor = null;
-        }
+        return copy;
     }
 
     /// <summary>
